@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FitLife — Track. Burn. Thrive.</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #060810;
+    --surface: #0d1117;
+    --surface2: #161b27;
+    --border: rgba(255,255,255,0.06);
+    --accent: #00ff88;
+    --accent2: #ff3d6b;
+    --accent3: #7c3aed;
+    --blue: #00d4ff;
+    --orange: #ff7e00;
+    --text: #e8eaf2;
+    --muted: #6b7280;
+    --card: rgba(255,255,255,0.03);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Space Grotesk', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  body::before {
+    content:'';
+    position:fixed; inset:0;
+    background: radial-gradient(ellipse 80% 60% at 10% 0%, rgba(0,255,136,0.04) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 80% at 90% 100%, rgba(0,212,255,0.04) 0%, transparent 60%);
+    pointer-events:none; z-index:0;
+  }
+
+  /* ── AUTH SCREEN ── */
+  #auth-screen {
+    position:fixed; inset:0; z-index:100;
+    display:flex; align-items:center; justify-content:center;
+    background: var(--bg);
+  }
+  .auth-box {
+    width: min(420px, 92vw);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 40px;
+    position:relative;
+  }
+  .auth-box::before {
+    content:'';
+    position:absolute; top:0; left:0; right:0; height:2px;
+    background: linear-gradient(90deg, var(--accent), var(--blue));
+    border-radius: 20px 20px 0 0;
+  }
+  .auth-logo { font-family:'Bebas Neue'; font-size:48px; letter-spacing:3px; }
+  .auth-logo span { color: var(--accent); }
+  .auth-tabs { display:flex; gap:8px; margin:24px 0 20px; }
+  .tab-btn {
+    flex:1; padding:10px; border:1px solid var(--border); background:transparent;
+    color:var(--muted); border-radius:10px; cursor:pointer; font-family:'Space Grotesk';
+    font-size:14px; font-weight:600; transition:all .2s;
+  }
+  .tab-btn.active { background:var(--accent); color:#000; border-color:var(--accent); }
+  .form-group { margin-bottom:14px; }
+  .form-group label { display:block; font-size:12px; color:var(--muted); margin-bottom:6px; font-weight:600; letter-spacing:.5px; text-transform:uppercase; }
+  .form-group input, .form-group select {
+    width:100%; padding:12px 14px;
+    background: var(--surface2); border:1px solid var(--border);
+    color:var(--text); border-radius:10px; font-family:'Space Grotesk'; font-size:14px;
+    transition:border-color .2s; outline:none;
+  }
+  .form-group input:focus, .form-group select:focus { border-color:var(--accent); }
+  .form-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .btn-primary {
+    width:100%; padding:14px; background:var(--accent); color:#000;
+    border:none; border-radius:12px; font-size:16px; font-weight:700;
+    cursor:pointer; font-family:'Space Grotesk'; letter-spacing:.5px;
+    transition:all .2s; margin-top:8px;
+  }
+  .btn-primary:hover { background:#00e57a; transform:translateY(-1px); box-shadow:0 8px 24px rgba(0,255,136,.3); }
+  .demo-hint { text-align:center; margin-top:16px; font-size:12px; color:var(--muted); }
+  .demo-hint span { color:var(--accent); cursor:pointer; font-weight:600; }
+
+  /* ── APP LAYOUT ── */
+  #app { display:none; min-height:100vh; }
+  .sidebar {
+    position:fixed; left:0; top:0; bottom:0; width:240px;
+    background: var(--surface); border-right:1px solid var(--border);
+    display:flex; flex-direction:column; z-index:50; padding:20px 0;
+  }
+  .logo { font-family:'Bebas Neue'; font-size:32px; letter-spacing:2px; padding:0 20px 20px; }
+  .logo span { color:var(--accent); }
+  .logo small { display:block; font-family:'Space Grotesk'; font-size:11px; color:var(--muted); font-weight:400; letter-spacing:0; margin-top:-4px; }
+  .nav-item {
+    display:flex; align-items:center; gap:12px; padding:12px 20px;
+    cursor:pointer; border-left:3px solid transparent; transition:all .2s;
+    color:var(--muted); font-size:14px; font-weight:500;
+  }
+  .nav-item:hover { background:var(--card); color:var(--text); }
+  .nav-item.active { border-left-color:var(--accent); background:rgba(0,255,136,.05); color:var(--accent); }
+  .nav-icon { font-size:18px; width:24px; text-align:center; }
+  .nav-bottom { margin-top:auto; padding:16px 20px; border-top:1px solid var(--border); }
+  .user-pill {
+    display:flex; align-items:center; gap:10px; cursor:pointer;
+    padding:8px; border-radius:10px; transition:background .2s;
+  }
+  .user-pill:hover { background:var(--card); }
+  .avatar {
+    width:36px; height:36px; border-radius:50%;
+    background: linear-gradient(135deg, var(--accent), var(--blue));
+    display:flex; align-items:center; justify-content:center;
+    font-size:14px; font-weight:700; color:#000; flex-shrink:0;
+  }
+  .user-name { font-size:13px; font-weight:600; }
+  .user-goal { font-size:11px; color:var(--muted); text-transform:capitalize; }
+
+  .main { margin-left:240px; padding:28px; min-height:100vh; position:relative; z-index:1; }
+
+  /* ── PAGE HEADER ── */
+  .page-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:28px; }
+  .page-title { font-family:'Bebas Neue'; font-size:38px; letter-spacing:1px; }
+  .page-subtitle { color:var(--muted); font-size:13px; margin-top:2px; }
+
+  /* ── CARDS ── */
+  .card {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:16px; padding:22px;
+  }
+  .card-title { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.8px; color:var(--muted); margin-bottom:12px; }
+
+  /* ── STAT CARDS ── */
+  .stat-grid { display:grid; grid-template-columns:repeat(4, 1fr); gap:16px; margin-bottom:24px; }
+  .stat-card {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:16px; padding:20px; position:relative; overflow:hidden;
+    transition:transform .2s, box-shadow .2s;
+  }
+  .stat-card:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(0,0,0,.3); }
+  .stat-card::after {
+    content:''; position:absolute; bottom:0; left:0; right:0; height:3px;
+  }
+  .stat-card.green::after { background:var(--accent); }
+  .stat-card.red::after { background:var(--accent2); }
+  .stat-card.blue::after { background:var(--blue); }
+  .stat-card.purple::after { background:var(--accent3); }
+  .stat-value { font-family:'Bebas Neue'; font-size:40px; line-height:1; }
+  .stat-value.green { color:var(--accent); }
+  .stat-value.red { color:var(--accent2); }
+  .stat-value.blue { color:var(--blue); }
+  .stat-value.purple { color:var(--accent3); }
+  .stat-label { font-size:12px; color:var(--muted); margin-top:4px; font-weight:500; }
+  .stat-icon { position:absolute; right:18px; top:18px; font-size:28px; opacity:.3; }
+
+  /* ── GRID LAYOUTS ── */
+  .two-col { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .three-col { display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; }
+
+  /* ── PAGES ── */
+  .page { display:none; }
+  .page.active { display:block; }
+
+  /* ── FOOD TRACKER ── */
+  .meal-section { margin-bottom:16px; }
+  .meal-header {
+    display:flex; align-items:center; justify-content:space-between;
+    padding:10px 14px; background:var(--surface2); border-radius:10px;
+    margin-bottom:8px; cursor:pointer;
+  }
+  .meal-name { font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.5px; }
+  .meal-cals { font-size:12px; color:var(--muted); font-family:'JetBrains Mono'; }
+  .food-entry {
+    display:flex; align-items:center; justify-content:space-between;
+    padding:10px 14px; background:var(--card); border-radius:8px; margin-bottom:4px;
+    border:1px solid var(--border);
+  }
+  .food-name { font-size:13px; font-weight:500; }
+  .food-macros { font-size:11px; color:var(--muted); }
+  .food-cal { font-family:'JetBrains Mono'; font-size:13px; color:var(--accent); }
+
+  /* ── MACRO BAR ── */
+  .macro-bar { margin:16px 0; }
+  .macro-row { display:flex; align-items:center; gap:12px; margin-bottom:8px; }
+  .macro-label { width:60px; font-size:12px; color:var(--muted); }
+  .macro-track { flex:1; height:8px; background:var(--surface2); border-radius:4px; overflow:hidden; }
+  .macro-fill { height:100%; border-radius:4px; transition:width .5s ease; }
+  .macro-val { width:60px; text-align:right; font-size:12px; font-family:'JetBrains Mono'; }
+
+  /* ── SEARCH BAR ── */
+  .search-row { display:flex; gap:10px; margin-bottom:16px; }
+  .search-input {
+    flex:1; padding:12px 16px; background:var(--surface2); border:1px solid var(--border);
+    color:var(--text); border-radius:12px; font-family:'Space Grotesk'; font-size:14px; outline:none;
+    transition:border-color .2s;
+  }
+  .search-input:focus { border-color:var(--accent); }
+  .btn-action {
+    padding:12px 18px; background:var(--surface2); border:1px solid var(--border);
+    color:var(--text); border-radius:12px; cursor:pointer; font-family:'Space Grotesk';
+    font-size:13px; font-weight:600; transition:all .2s; white-space:nowrap;
+  }
+  .btn-action:hover { border-color:var(--accent); color:var(--accent); }
+  .btn-accent { background:var(--accent); color:#000; border-color:var(--accent); }
+  .btn-accent:hover { background:#00e57a; color:#000; }
+
+  /* ── SEARCH RESULTS ── */
+  .search-results { border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+  .search-result {
+    display:flex; align-items:center; justify-content:space-between;
+    padding:12px 16px; border-bottom:1px solid var(--border); cursor:pointer;
+    transition:background .15s;
+  }
+  .search-result:last-child { border-bottom:none; }
+  .search-result:hover { background:var(--surface2); }
+
+  /* ── WORKOUT ── */
+  .workout-card {
+    background:var(--card); border:1px solid var(--border);
+    border-radius:12px; padding:16px; margin-bottom:10px;
+    display:flex; align-items:center; gap:16px;
+  }
+  .workout-icon {
+    width:48px; height:48px; border-radius:12px; background:var(--surface2);
+    display:flex; align-items:center; justify-content:center; font-size:22px; flex-shrink:0;
+  }
+  .workout-info { flex:1; }
+  .workout-name { font-size:14px; font-weight:600; }
+  .workout-meta { font-size:12px; color:var(--muted); margin-top:2px; }
+  .workout-cal { font-family:'JetBrains Mono'; font-size:14px; color:var(--accent2); }
+
+  /* ── STEPS ── */
+  .step-ring {
+    width:160px; height:160px; border-radius:50%;
+    background: conic-gradient(var(--accent) 0%, var(--surface2) 0%);
+    display:flex; align-items:center; justify-content:center;
+    margin:0 auto 20px; position:relative;
+    box-shadow: 0 0 30px rgba(0,255,136,.15);
+  }
+  .step-inner {
+    width:126px; height:126px; border-radius:50%;
+    background:var(--surface); display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+  }
+  .step-num { font-family:'Bebas Neue'; font-size:32px; color:var(--accent); line-height:1; }
+  .step-lbl { font-size:11px; color:var(--muted); }
+
+  /* ── NEARBY ── */
+  .place-card {
+    background:var(--card); border:1px solid var(--border);
+    border-radius:14px; padding:16px; margin-bottom:10px;
+    display:flex; gap:14px; align-items:flex-start;
+  }
+  .place-icon {
+    width:44px; height:44px; border-radius:10px; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center; font-size:20px;
+  }
+  .place-icon.gym { background:rgba(255,61,107,.1); }
+  .place-icon.food { background:rgba(0,255,136,.1); }
+  .place-icon.supp { background:rgba(124,58,237,.1); }
+  .place-name { font-size:14px; font-weight:600; }
+  .place-meta { font-size:12px; color:var(--muted); margin-top:3px; }
+  .place-distance {
+    margin-left:auto; font-size:11px; font-weight:700; font-family:'JetBrains Mono';
+    color:var(--blue); background:rgba(0,212,255,.1); padding:4px 8px; border-radius:6px;
+    white-space:nowrap;
+  }
+  .stars { color:#f59e0b; font-size:12px; }
+
+  /* ── COMMUNITY ── */
+  .post-card {
+    background:var(--card); border:1px solid var(--border);
+    border-radius:16px; padding:18px; margin-bottom:12px;
+    transition:border-color .2s;
+  }
+  .post-card:hover { border-color:rgba(0,255,136,.2); }
+  .post-header { display:flex; align-items:center; gap:10px; margin-bottom:12px; }
+  .post-author { font-size:13px; font-weight:600; }
+  .post-time { font-size:11px; color:var(--muted); margin-left:auto; }
+  .post-type-badge {
+    font-size:10px; font-weight:700; padding:3px 8px; border-radius:6px; text-transform:uppercase;
+  }
+  .badge-achievement { background:rgba(0,255,136,.15); color:var(--accent); }
+  .badge-nutrition { background:rgba(255,126,0,.15); color:var(--orange); }
+  .badge-connect { background:rgba(0,212,255,.15); color:var(--blue); }
+  .badge-general { background:rgba(107,114,128,.15); color:var(--muted); }
+  .post-title { font-size:15px; font-weight:700; margin-bottom:6px; }
+  .post-content { font-size:13px; color:#9ca3af; line-height:1.6; }
+  .post-actions { display:flex; gap:16px; margin-top:14px; padding-top:12px; border-top:1px solid var(--border); }
+  .post-action { background:none; border:none; color:var(--muted); cursor:pointer; font-size:13px; font-family:'Space Grotesk'; display:flex; align-items:center; gap:5px; transition:color .2s; }
+  .post-action:hover { color:var(--accent); }
+
+  /* ── PRODUCTS ── */
+  .product-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:14px; }
+  .product-card {
+    background:var(--card); border:1px solid var(--border);
+    border-radius:16px; overflow:hidden; transition:all .2s; cursor:pointer;
+  }
+  .product-card:hover { transform:translateY(-3px); border-color:rgba(0,255,136,.2); box-shadow:0 12px 30px rgba(0,0,0,.4); }
+  .product-img {
+    height:120px; background: linear-gradient(135deg, var(--surface2), var(--surface));
+    display:flex; align-items:center; justify-content:center; font-size:40px;
+  }
+  .product-body { padding:14px; }
+  .product-name { font-size:13px; font-weight:700; margin-bottom:4px; }
+  .product-desc { font-size:11px; color:var(--muted); margin-bottom:10px; line-height:1.4; }
+  .product-footer { display:flex; align-items:center; justify-content:space-between; }
+  .product-price { font-family:'Bebas Neue'; font-size:22px; color:var(--accent); }
+  .product-badge {
+    font-size:10px; font-weight:700; padding:3px 8px; border-radius:6px;
+    text-transform:uppercase;
+  }
+  .badge-new { background:rgba(0,255,136,.15); color:var(--accent); }
+  .badge-used { background:rgba(255,126,0,.15); color:var(--orange); }
+
+  /* ── PEOPLE ── */
+  .people-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:14px; }
+  .person-card {
+    background:var(--card); border:1px solid var(--border);
+    border-radius:16px; padding:20px; text-align:center;
+    transition:all .2s; cursor:pointer;
+  }
+  .person-card:hover { transform:translateY(-2px); border-color:rgba(0,212,255,.2); }
+  .person-avatar {
+    width:56px; height:56px; border-radius:50%;
+    background: linear-gradient(135deg, var(--accent), var(--blue));
+    display:flex; align-items:center; justify-content:center;
+    font-size:22px; font-weight:700; color:#000; margin:0 auto 12px;
+  }
+  .person-name { font-size:14px; font-weight:700; }
+  .person-goal { font-size:11px; color:var(--muted); margin-top:4px; text-transform:capitalize; }
+  .person-loc { font-size:11px; color:var(--muted); margin-top:2px; }
+  .connect-btn {
+    margin-top:12px; width:100%; padding:8px;
+    background:transparent; border:1px solid var(--blue);
+    color:var(--blue); border-radius:8px; cursor:pointer;
+    font-family:'Space Grotesk'; font-size:12px; font-weight:600; transition:all .2s;
+  }
+  .connect-btn:hover { background:rgba(0,212,255,.1); }
+
+  /* ── SCAN MODAL ── */
+  .modal-overlay {
+    position:fixed; inset:0; background:rgba(0,0,0,.8);
+    display:none; align-items:center; justify-content:center; z-index:200;
+    backdrop-filter:blur(4px);
+  }
+  .modal-overlay.open { display:flex; }
+  .modal {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:20px; padding:30px; width:min(440px, 90vw);
+    position:relative;
+  }
+  .modal-close { position:absolute; right:16px; top:16px; background:none; border:none; color:var(--muted); font-size:22px; cursor:pointer; }
+  .scan-area {
+    height:200px; border:2px dashed var(--border); border-radius:14px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:10px; cursor:pointer; transition:border-color .2s; margin:16px 0;
+  }
+  .scan-area:hover { border-color:var(--accent); }
+  .scan-area input { display:none; }
+  .scan-result {
+    background:var(--surface2); border:1px solid var(--accent);
+    border-radius:12px; padding:16px; margin-top:12px; display:none;
+  }
+  .scanner-pulse {
+    width:60px; height:60px; border-radius:50%;
+    background:rgba(0,255,136,.1); display:flex; align-items:center; justify-content:center;
+    font-size:28px; animation:pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%,100% { box-shadow:0 0 0 0 rgba(0,255,136,.3); }
+    50% { box-shadow:0 0 0 16px rgba(0,255,136,0); }
+  }
+
+  /* ── CHARTS ── */
+  .chart-bar-container { display:flex; align-items:flex-end; gap:6px; height:80px; }
+  .chart-bar {
+    flex:1; border-radius:4px 4px 0 0; min-height:4px;
+    background: linear-gradient(to top, var(--accent), rgba(0,255,136,.3));
+    transition:height .5s ease; position:relative; cursor:pointer;
+  }
+  .chart-bar:hover::after {
+    content: attr(data-val);
+    position:absolute; top:-22px; left:50%; transform:translateX(-50%);
+    font-size:10px; background:var(--surface); padding:2px 6px; border-radius:4px;
+    white-space:nowrap; font-family:'JetBrains Mono';
+  }
+
+  /* ── TOAST ── */
+  #toast {
+    position:fixed; bottom:24px; right:24px; z-index:999;
+    background:var(--surface); border:1px solid var(--accent);
+    color:var(--text); padding:14px 20px; border-radius:12px;
+    font-size:14px; font-weight:500; transform:translateY(60px);
+    opacity:0; transition:all .3s; box-shadow:0 8px 24px rgba(0,0,0,.4);
+  }
+  #toast.show { transform:translateY(0); opacity:1; }
+
+  /* ── LOG FORM ── */
+  .log-form { background:var(--surface2); border-radius:14px; padding:18px; margin-bottom:16px; }
+  .log-form h4 { font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.5px; margin-bottom:14px; color:var(--muted); }
+  .form-row-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; }
+
+  /* ── CALORIE RING ── */
+  .calorie-summary {
+    display:flex; align-items:center; gap:20px;
+    background:var(--surface2); border-radius:14px; padding:18px; margin-bottom:16px;
+  }
+  .cal-ring {
+    position:relative; width:90px; height:90px; flex-shrink:0;
+  }
+  .cal-ring svg { width:90px; height:90px; transform:rotate(-90deg); }
+  .cal-ring-text {
+    position:absolute; inset:0; display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+  }
+  .cal-ring-val { font-family:'Bebas Neue'; font-size:22px; color:var(--accent); line-height:1; }
+  .cal-ring-lbl { font-size:9px; color:var(--muted); }
+  .cal-breakdown { flex:1; }
+  .cal-item { display:flex; justify-content:space-between; font-size:12px; margin-bottom:5px; }
+  .cal-item span { color:var(--muted); }
+  .cal-item strong { font-family:'JetBrains Mono'; }
+
+  /* ── FILTER TABS ── */
+  .filter-tabs { display:flex; gap:8px; margin-bottom:18px; flex-wrap:wrap; }
+  .filter-tab {
+    padding:7px 14px; border:1px solid var(--border); background:transparent;
+    color:var(--muted); border-radius:20px; cursor:pointer; font-size:12px;
+    font-family:'Space Grotesk'; font-weight:600; transition:all .2s;
+  }
+  .filter-tab.active { background:var(--accent); color:#000; border-color:var(--accent); }
+
+  /* ── GOALS ── */
+  .goal-card {
+    background:var(--card); border:1px solid var(--border);
+    border-radius:14px; padding:16px; margin-bottom:10px;
+  }
+  .goal-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+  .goal-type { font-size:13px; font-weight:700; }
+  .goal-pct { font-family:'JetBrains Mono'; font-size:14px; color:var(--accent); }
+  .progress-bar { height:8px; background:var(--surface2); border-radius:4px; overflow:hidden; }
+  .progress-fill { height:100%; background:linear-gradient(90deg, var(--accent), var(--blue)); border-radius:4px; transition:width .5s; }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width:6px; }
+  ::-webkit-scrollbar-track { background:var(--surface); }
+  ::-webkit-scrollbar-thumb { background:var(--surface2); border-radius:3px; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width:900px) {
+    .sidebar { width:60px; }
+    .nav-item span, .logo small, .user-name, .user-goal { display:none; }
+    .logo { font-size:22px; padding:0 10px 20px; }
+    .main { margin-left:60px; padding:16px; }
+    .stat-grid { grid-template-columns:1fr 1fr; }
+    .two-col, .three-col { grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── AUTH ── -->
+<div id="auth-screen">
+  <div class="auth-box">
+    <div class="auth-logo">Fit<span>Life</span></div>
+    <p style="color:var(--muted);font-size:13px;margin-top:4px">Track. Burn. Thrive.</p>
+    <div class="auth-tabs">
+      <button class="tab-btn active" onclick="switchAuthTab('login')">Sign In</button>
+      <button class="tab-btn" onclick="switchAuthTab('register')">Sign Up</button>
+    </div>
+    <div id="login-form">
+      <div class="form-group"><label>Email</label><input type="email" id="login-email" value="arjun@fit.com"></div>
+      <div class="form-group"><label>Password</label><input type="password" id="login-pass" value="pass123"></div>
+      <button class="btn-primary" onclick="login()">Sign In 🔥</button>
+      <p class="demo-hint">Demo: <span onclick="demoLogin()">click here for instant access</span></p>
+    </div>
+    <div id="register-form" style="display:none">
+      <div class="form-group"><label>Full Name</label><input type="text" id="reg-name" placeholder="Your name"></div>
+      <div class="form-group"><label>Email</label><input type="email" id="reg-email" placeholder="email@example.com"></div>
+      <div class="form-group"><label>Password</label><input type="password" id="reg-pass" placeholder="Password"></div>
+      <div class="form-row">
+        <div class="form-group"><label>Age</label><input type="number" id="reg-age" placeholder="25"></div>
+        <div class="form-group"><label>Weight (kg)</label><input type="number" id="reg-weight" placeholder="70"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Height (cm)</label><input type="number" id="reg-height" placeholder="170"></div>
+        <div class="form-group"><label>Goal</label>
+          <select id="reg-goal">
+            <option value="lose_weight">Lose Weight</option>
+            <option value="muscle">Build Muscle</option>
+            <option value="maintain">Maintain</option>
+            <option value="endurance">Endurance</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group"><label>Location</label><input type="text" id="reg-location" placeholder="City, State"></div>
+      <button class="btn-primary" onclick="register()">Create Account 🚀</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── APP ── -->
+<div id="app">
+  <nav class="sidebar">
+    <div class="logo">Fit<span>L</span><small>FITNESS TRACKER</small></div>
+    <div class="nav-item active" onclick="showPage('dashboard')"><span class="nav-icon">📊</span><span>Dashboard</span></div>
+    <div class="nav-item" onclick="showPage('food')"><span class="nav-icon">🥗</span><span>Food Tracker</span></div>
+    <div class="nav-item" onclick="showPage('workout')"><span class="nav-icon">💪</span><span>Workouts</span></div>
+    <div class="nav-item" onclick="showPage('steps')"><span class="nav-icon">👟</span><span>Steps</span></div>
+    <div class="nav-item" onclick="showPage('nearby')"><span class="nav-icon">📍</span><span>Nearby</span></div>
+    <div class="nav-item" onclick="showPage('community')"><span class="nav-icon">🤝</span><span>Community</span></div>
+    <div class="nav-item" onclick="showPage('products')"><span class="nav-icon">🛒</span><span>Gym Market</span></div>
+    <div class="nav-item" onclick="showPage('goals')"><span class="nav-icon">🎯</span><span>Goals</span></div>
+    <div class="nav-bottom">
+      <div class="user-pill">
+        <div class="avatar" id="nav-avatar">A</div>
+        <div>
+          <div class="user-name" id="nav-name">User</div>
+          <div class="user-goal" id="nav-goal">maintain</div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="main">
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Dashboard</div>
+          <div class="page-subtitle" id="dash-greeting">Good morning! Ready to crush today?</div>
+        </div>
+        <div style="font-size:12px;color:var(--muted);font-family:'JetBrains Mono'" id="today-date"></div>
+      </div>
+      <div class="stat-grid" id="stat-grid">
+        <div class="stat-card green"><span class="stat-icon">🔥</span><div class="stat-value green" id="stat-cal-in">0</div><div class="stat-label">Calories Consumed</div></div>
+        <div class="stat-card red"><span class="stat-icon">💪</span><div class="stat-value red" id="stat-cal-burned">0</div><div class="stat-label">Calories Burned</div></div>
+        <div class="stat-card blue"><span class="stat-icon">👟</span><div class="stat-value blue" id="stat-steps">0</div><div class="stat-label">Steps Today</div></div>
+        <div class="stat-card purple"><span class="stat-icon">⚖️</span><div class="stat-value purple" id="stat-bmi">—</div><div class="stat-label">BMI</div></div>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-title">Weekly Calorie Trend</div>
+          <div class="chart-bar-container" id="weekly-chart"></div>
+          <div style="display:flex;justify-content:space-between;margin-top:6px" id="weekly-labels"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Today's Macros</div>
+          <div class="macro-bar" id="dash-macros"></div>
+        </div>
+      </div>
+      <div class="two-col" style="margin-top:16px">
+        <div class="card">
+          <div class="card-title">Net Calories</div>
+          <div style="text-align:center;padding:20px 0">
+            <div class="stat-value" id="net-cal-val" style="font-size:50px">0</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:8px">Consumed − Burned</div>
+            <div id="net-cal-status" style="margin-top:12px;font-size:13px;font-weight:600"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Quick Log</div>
+          <div style="display:grid;gap:8px">
+            <button class="btn-action" onclick="showPage('food')">🥗 Log Food</button>
+            <button class="btn-action" onclick="showPage('workout')">💪 Log Workout</button>
+            <button class="btn-action" onclick="showPage('steps')">👟 Update Steps</button>
+            <button class="btn-action btn-accent" onclick="openScanModal()">📷 Scan Food</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FOOD TRACKER -->
+    <div class="page" id="page-food">
+      <div class="page-header">
+        <div><div class="page-title">Food Tracker</div><div class="page-subtitle">Track calories & macros</div></div>
+        <button class="btn-action btn-accent" onclick="openScanModal()">📷 Scan Food</button>
+      </div>
+
+      <div class="calorie-summary">
+        <div class="cal-ring">
+          <svg viewBox="0 0 90 90"><circle cx="45" cy="45" r="38" fill="none" stroke="var(--surface2)" stroke-width="8"/><circle id="cal-ring-arc" cx="45" cy="45" r="38" fill="none" stroke="var(--accent)" stroke-width="8" stroke-linecap="round" stroke-dasharray="238.76" stroke-dashoffset="238.76"/></svg>
+          <div class="cal-ring-text"><div class="cal-ring-val" id="ring-cal">0</div><div class="cal-ring-lbl">KCAL</div></div>
+        </div>
+        <div class="cal-breakdown" id="cal-breakdown">
+          <div class="cal-item"><span>🎯 Daily Goal</span><strong>2000 kcal</strong></div>
+          <div class="cal-item"><span>✅ Consumed</span><strong id="bd-cal">0 kcal</strong></div>
+          <div class="cal-item"><span>🍗 Protein</span><strong id="bd-pro">0g</strong></div>
+          <div class="cal-item"><span>🌾 Carbs</span><strong id="bd-carb">0g</strong></div>
+          <div class="cal-item"><span>🧈 Fat</span><strong id="bd-fat">0g</strong></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-title">Add Food</div>
+        <div class="search-row">
+          <input class="search-input" id="food-search" placeholder="Search food (apple, rice, chicken...)" oninput="searchFood()" onkeydown="if(event.key==='Enter')addFoodFromSearch()">
+          <select class="search-input" id="meal-type" style="flex:0 0 130px">
+            <option value="breakfast">🌅 Breakfast</option>
+            <option value="lunch">☀️ Lunch</option>
+            <option value="dinner">🌙 Dinner</option>
+            <option value="snack">🍎 Snack</option>
+          </select>
+        </div>
+        <div id="food-search-results"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Today's Log</div>
+        <div id="food-log-list"><div style="text-align:center;color:var(--muted);padding:30px;font-size:13px">No foods logged yet today</div></div>
+      </div>
+    </div>
+
+    <!-- WORKOUT -->
+    <div class="page" id="page-workout">
+      <div class="page-header">
+        <div><div class="page-title">Workouts</div><div class="page-subtitle">Log exercises & track burns</div></div>
+      </div>
+      <div class="two-col">
+        <div>
+          <div class="log-form">
+            <h4>Log Workout</h4>
+            <div class="form-group"><label>Workout Name</label><input class="search-input" id="wk-name" placeholder="Morning Run, Leg Day..."></div>
+            <div class="form-row">
+              <div class="form-group"><label>Category</label>
+                <select class="search-input" id="wk-cat">
+                  <option value="running">🏃 Running</option>
+                  <option value="cycling">🚴 Cycling</option>
+                  <option value="swimming">🏊 Swimming</option>
+                  <option value="weight training">🏋️ Weights</option>
+                  <option value="hiit">⚡ HIIT</option>
+                  <option value="yoga">🧘 Yoga</option>
+                  <option value="walking">🚶 Walking</option>
+                  <option value="boxing">🥊 Boxing</option>
+                </select>
+              </div>
+              <div class="form-group"><label>Duration (mins)</label><input class="search-input" id="wk-dur" type="number" value="30"></div>
+            </div>
+            <div class="form-group"><label>Notes (optional)</label><input class="search-input" id="wk-notes" placeholder="How did it feel?"></div>
+            <button class="btn-primary" onclick="logWorkout()">Log Workout 🔥</button>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Suggested For You</div>
+            <div id="workout-suggestions"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Workout History</div>
+          <div id="workout-history"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEPS -->
+    <div class="page" id="page-steps">
+      <div class="page-header">
+        <div><div class="page-title">Step Counter</div><div class="page-subtitle">Track daily movement</div></div>
+      </div>
+      <div class="two-col">
+        <div class="card" style="text-align:center">
+          <div class="card-title">Today's Steps</div>
+          <div class="step-ring" id="step-ring">
+            <div class="step-inner">
+              <div class="step-num" id="step-display">0</div>
+              <div class="step-lbl">STEPS</div>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:center;gap:24px;margin-bottom:20px">
+            <div><div style="font-family:'Bebas Neue';font-size:22px;color:var(--blue)" id="step-dist">0 km</div><div style="font-size:11px;color:var(--muted)">Distance</div></div>
+            <div><div style="font-family:'Bebas Neue';font-size:22px;color:var(--accent2)" id="step-cal">0</div><div style="font-size:11px;color:var(--muted)">Cal Burned</div></div>
+          </div>
+          <div class="form-group" style="text-align:left"><label>Update Step Count</label>
+            <div class="search-row">
+              <input class="search-input" id="step-input" type="number" placeholder="Enter steps" min="0" max="99999">
+              <button class="btn-action btn-accent" onclick="logSteps()">Update</button>
+            </div>
+          </div>
+          <div style="background:var(--surface2);border-radius:12px;padding:14px;text-align:left">
+            <div style="font-size:12px;color:var(--muted);margin-bottom:6px">Goal: 10,000 steps</div>
+            <div class="progress-bar"><div class="progress-fill" id="step-progress" style="width:0%"></div></div>
+            <div style="font-size:11px;color:var(--muted);margin-top:6px" id="step-goal-text">0% of daily goal</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Step History (7 Days)</div>
+          <div id="step-history"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NEARBY -->
+    <div class="page" id="page-nearby">
+      <div class="page-header">
+        <div><div class="page-title">Nearby Places</div><div class="page-subtitle">Gyms, healthy food & more near you</div></div>
+      </div>
+      <div class="filter-tabs">
+        <button class="filter-tab active" onclick="filterNearby('all',this)">All Places</button>
+        <button class="filter-tab" onclick="filterNearby('gym',this)">🏋️ Gyms</button>
+        <button class="filter-tab" onclick="filterNearby('healthy_food',this)">🥗 Healthy Food</button>
+        <button class="filter-tab" onclick="filterNearby('supplement',this)">💊 Supplements</button>
+      </div>
+      <div id="nearby-list"></div>
+    </div>
+
+    <!-- COMMUNITY -->
+    <div class="page" id="page-community">
+      <div class="page-header">
+        <div><div class="page-title">Community</div><div class="page-subtitle">Connect with local fitness people</div></div>
+      </div>
+      <div class="filter-tabs">
+        <button class="filter-tab active" onclick="switchCommTab('posts',this)">📢 Posts</button>
+        <button class="filter-tab" onclick="switchCommTab('people',this)">👥 Find People</button>
+      </div>
+
+      <div id="comm-posts">
+        <div class="log-form">
+          <h4>Share with Community</h4>
+          <div class="form-group"><label>Title</label><input class="search-input" id="post-title" placeholder="What's on your mind?"></div>
+          <div class="form-group"><label>Post</label><input class="search-input" id="post-content" placeholder="Share your achievement, ask for advice..."></div>
+          <div class="form-row">
+            <div class="form-group"><label>Type</label>
+              <select class="search-input" id="post-type">
+                <option value="general">General</option>
+                <option value="achievement">Achievement</option>
+                <option value="nutrition">Nutrition</option>
+                <option value="connect">Looking to Connect</option>
+              </select>
+            </div>
+            <div style="display:flex;align-items:flex-end"><button class="btn-action btn-accent" onclick="createPost()" style="width:100%">Post 🚀</button></div>
+          </div>
+        </div>
+        <div id="posts-list"></div>
+      </div>
+
+      <div id="comm-people" style="display:none">
+        <div class="people-grid" id="people-list"></div>
+      </div>
+    </div>
+
+    <!-- PRODUCTS -->
+    <div class="page" id="page-products">
+      <div class="page-header">
+        <div><div class="page-title">Gym Market</div><div class="page-subtitle">Buy & sell fitness gear locally</div></div>
+        <button class="btn-action btn-accent" onclick="document.getElementById('add-product-form').style.display=document.getElementById('add-product-form').style.display==='none'?'block':'none'">+ List Item</button>
+      </div>
+      <div class="log-form" id="add-product-form" style="display:none">
+        <h4>List Your Item</h4>
+        <div class="form-row">
+          <div class="form-group"><label>Item Name</label><input class="search-input" id="prod-name" placeholder="Dumbbell Set..."></div>
+          <div class="form-group"><label>Price (₹)</label><input class="search-input" id="prod-price" type="number" placeholder="500"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Category</label>
+            <select class="search-input" id="prod-cat">
+              <option value="weights">Weights</option>
+              <option value="cardio">Cardio</option>
+              <option value="yoga">Yoga</option>
+              <option value="bands">Resistance Bands</option>
+              <option value="accessories">Accessories</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Condition</label>
+            <select class="search-input" id="prod-cond">
+              <option value="new">New</option>
+              <option value="used">Used</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group"><label>Description</label><input class="search-input" id="prod-desc" placeholder="Describe your item..."></div>
+        <button class="btn-primary" onclick="addProduct()">List Item 🛒</button>
+      </div>
+      <div class="filter-tabs">
+        <button class="filter-tab active" onclick="filterProducts('all',this)">All</button>
+        <button class="filter-tab" onclick="filterProducts('weights',this)">🏋️ Weights</button>
+        <button class="filter-tab" onclick="filterProducts('cardio',this)">🏃 Cardio</button>
+        <button class="filter-tab" onclick="filterProducts('yoga',this)">🧘 Yoga</button>
+        <button class="filter-tab" onclick="filterProducts('accessories',this)">🎒 Accessories</button>
+      </div>
+      <div class="product-grid" id="product-list"></div>
+    </div>
+
+    <!-- GOALS -->
+    <div class="page" id="page-goals">
+      <div class="page-header">
+        <div><div class="page-title">My Goals</div><div class="page-subtitle">Set and track your fitness goals</div></div>
+      </div>
+      <div class="two-col">
+        <div class="log-form">
+          <h4>Set New Goal</h4>
+          <div class="form-group"><label>Goal Type</label>
+            <select class="search-input" id="goal-type">
+              <option value="Weight Loss">Weight Loss (kg)</option>
+              <option value="Daily Steps">Daily Steps</option>
+              <option value="Calorie Deficit">Weekly Calorie Deficit</option>
+              <option value="Workout Sessions">Weekly Workouts</option>
+              <option value="Protein Intake">Daily Protein (g)</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Target</label><input class="search-input" id="goal-target" type="number" placeholder="e.g. 5"></div>
+            <div class="form-group"><label>Deadline</label><input class="search-input" id="goal-deadline" type="date"></div>
+          </div>
+          <button class="btn-primary" onclick="addGoal()">Set Goal 🎯</button>
+        </div>
+        <div>
+          <div id="goals-list"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ── SCAN MODAL ── -->
+<div class="modal-overlay" id="scan-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeScanModal()">✕</button>
+    <h3 style="font-family:'Bebas Neue';font-size:26px;letter-spacing:1px">📷 Scan Food</h3>
+    <p style="font-size:13px;color:var(--muted);margin-top:4px">Take a photo or upload an image to identify food</p>
+    <div class="scan-area" onclick="document.getElementById('scan-file').click()">
+      <input type="file" id="scan-file" accept="image/*" onchange="handleScan(this)">
+      <div class="scanner-pulse">📷</div>
+      <div style="font-size:14px;font-weight:600">Click to Upload Food Image</div>
+      <div style="font-size:12px;color:var(--muted)">or drag & drop</div>
+    </div>
+    <button class="btn-action" onclick="simulateScan()" style="width:100%;margin-bottom:10px">🎲 Demo Scan (Simulate)</button>
+    <div class="scan-result" id="scan-result"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+const API = 'http://localhost:5000/api';
+let currentUser = null;
+let foodLogs = [];
+let todayTotals = {calories:0, protein:0, carbs:0, fat:0};
+
+// ── AUTH ──
+function switchAuthTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach((b,i) => b.classList.toggle('active', (i===0)===(tab==='login')));
+  document.getElementById('login-form').style.display = tab==='login'?'block':'none';
+  document.getElementById('register-form').style.display = tab==='register'?'block':'none';
+}
+
+async function login() {
+  const email = document.getElementById('login-email').value;
+  const pass = document.getElementById('login-pass').value;
+  try {
+    const r = await fetch(`${API}/login`, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({email, password:pass})});
+    const d = await r.json();
+    if (d.success) { currentUser = d.user; startApp(); }
+    else showToast('❌ ' + d.error);
+  } catch(e) { showToast('❌ Cannot connect to server. Run app.py first!'); }
+}
+
+function demoLogin() {
+  document.getElementById('login-email').value = 'arjun@fit.com';
+  document.getElementById('login-pass').value = 'pass123';
+  login();
+}
+
+async function register() {
+  const data = {
+    name: document.getElementById('reg-name').value,
+    email: document.getElementById('reg-email').value,
+    password: document.getElementById('reg-pass').value,
+    age: parseInt(document.getElementById('reg-age').value),
+    weight: parseFloat(document.getElementById('reg-weight').value),
+    height: parseFloat(document.getElementById('reg-height').value),
+    goal: document.getElementById('reg-goal').value,
+    location: document.getElementById('reg-location').value,
+  };
+  try {
+    const r = await fetch(`${API}/register`, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)});
+    const d = await r.json();
+    if (d.success) { currentUser = d.user; startApp(); }
+    else showToast('❌ ' + d.error);
+  } catch(e) { showToast('❌ Server not running!'); }
+}
+
+function startApp() {
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  document.getElementById('nav-name').textContent = currentUser.name.split(' ')[0];
+  document.getElementById('nav-goal').textContent = (currentUser.goal||'').replace(/_/g,' ');
+  document.getElementById('nav-avatar').textContent = currentUser.name[0].toUpperCase();
+  document.getElementById('today-date').textContent = new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});
+  const h = new Date().getHours();
+  document.getElementById('dash-greeting').textContent = h<12 ? `Good morning, ${currentUser.name.split(' ')[0]}! 🌅 Ready to crush today?` : h<17 ? `Good afternoon! ☀️ Keep the momentum going!` : `Good evening! 🌙 How's your day been?`;
+  loadDashboard();
+  loadFoodLogs();
+  loadWorkouts();
+  loadNearby();
+  loadPosts();
+  loadProducts();
+  loadGoals();
+  loadSteps();
+  loadSuggestions();
+}
+
+// ── NAVIGATION ──
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  const navItems = document.querySelectorAll('.nav-item');
+  const pages = ['dashboard','food','workout','steps','nearby','community','products','goals'];
+  const idx = pages.indexOf(name);
+  if(idx>=0) navItems[idx].classList.add('active');
+}
+
+// ── DASHBOARD ──
+async function loadDashboard() {
+  try {
+    const r = await fetch(`${API}/dashboard/${currentUser.id}`);
+    const d = await r.json();
+    document.getElementById('stat-cal-in').textContent = Math.round(d.food_today.calories);
+    document.getElementById('stat-cal-burned').textContent = Math.round((d.workout_today.calories_burned||0)+(d.steps_today.calories_burned||0));
+    document.getElementById('stat-steps').textContent = (d.steps_today.step_count||0).toLocaleString();
+    document.getElementById('stat-bmi').textContent = d.bmi || '—';
+
+    const net = d.net_calories;
+    document.getElementById('net-cal-val').textContent = Math.round(Math.abs(net));
+    document.getElementById('net-cal-val').style.color = net<0?'var(--accent)':net>500?'var(--accent2)':'var(--blue)';
+    const ns = document.getElementById('net-cal-status');
+    ns.textContent = net<0 ? '✅ Calorie Deficit — Great for weight loss!' : net<200 ? '⚖️ Balanced intake' : '⚠️ Calorie Surplus';
+    ns.style.color = net<0?'var(--accent)':net<200?'var(--blue)':'var(--accent2)';
+
+    // weekly chart
+    const wc = document.getElementById('weekly-chart');
+    const wl = document.getElementById('weekly-labels');
+    wc.innerHTML=''; wl.innerHTML='';
+    const maxCal = Math.max(...d.weekly_trend.map(w=>w.calories), 1);
+    d.weekly_trend.forEach(w => {
+      const bar = document.createElement('div');
+      const pct = Math.max(4, (w.calories/maxCal)*100);
+      bar.className = 'chart-bar';
+      bar.style.height = pct+'%';
+      bar.setAttribute('data-val', Math.round(w.calories)+' kcal');
+      wc.appendChild(bar);
+      const lbl = document.createElement('div');
+      lbl.style.cssText = 'font-size:10px;color:var(--muted);flex:1;text-align:center';
+      lbl.textContent = new Date(w.date).toLocaleDateString('en',{weekday:'short'});
+      wl.appendChild(lbl);
+    });
+
+    // macros
+    const goals = {protein:50, carbs:250, fat:65};
+    const food = d.food_today;
+    const colors = {protein:'#ff3d6b', carbs:'#00d4ff', fat:'#ff7e00'};
+    document.getElementById('dash-macros').innerHTML = ['protein','carbs','fat'].map(m => {
+      const pct = Math.min(100, (food[m]/goals[m])*100);
+      return `<div class="macro-row"><span class="macro-label">${m}</span>
+        <div class="macro-track"><div class="macro-fill" style="width:${pct}%;background:${colors[m]}"></div></div>
+        <span class="macro-val" style="color:${colors[m]}">${Math.round(food[m]||0)}g</span></div>`;
+    }).join('');
+  } catch(e) { console.log('Dashboard load error:', e); }
+}
+
+// ── FOOD ──
+async function loadFoodLogs() {
+  try {
+    const today = new Date().toISOString().split('T')[0];
+    const r = await fetch(`${API}/food/logs/${currentUser.id}?date=${today}`);
+    const d = await r.json();
+    foodLogs = d.logs;
+    todayTotals = d.totals;
+    renderFoodLogs();
+    updateCalorieRing();
+  } catch(e) {}
+}
+
+function renderFoodLogs() {
+  const meals = {breakfast:[], lunch:[], dinner:[], snack:[]};
+  foodLogs.forEach(f => (meals[f.meal_type]||meals.snack).push(f));
+  const icons = {breakfast:'🌅', lunch:'☀️', dinner:'🌙', snack:'🍎'};
+  let html = '';
+  for(const [meal, items] of Object.entries(meals)) {
+    const cal = items.reduce((s,i) => s+(i.calories||0), 0);
+    html += `<div class="meal-section"><div class="meal-header">
+      <span class="meal-name">${icons[meal]} ${meal}</span>
+      <span class="meal-cals">${Math.round(cal)} kcal</span></div>`;
+    if(items.length===0) { html += `<div style="padding:8px 14px;font-size:12px;color:var(--muted)">Nothing logged yet</div>`; }
+    else items.forEach(f => {
+      html += `<div class="food-entry">
+        <div><div class="food-name">${f.food_name}</div>
+        <div class="food-macros">${f.protein||0}g protein · ${f.carbs||0}g carbs · ${f.fat||0}g fat</div></div>
+        <div class="food-cal">${Math.round(f.calories||0)} kcal</div></div>`;
+    });
+    html += '</div>';
+  }
+  document.getElementById('food-log-list').innerHTML = html;
+}
+
+function updateCalorieRing() {
+  const goal = 2000;
+  const cal = todayTotals.calories || 0;
+  const pct = Math.min(1, cal / goal);
+  const circ = 238.76;
+  document.getElementById('cal-ring-arc').style.strokeDashoffset = circ - (pct * circ);
+  document.getElementById('ring-cal').textContent = Math.round(cal);
+  document.getElementById('bd-cal').textContent = Math.round(cal) + ' kcal';
+  document.getElementById('bd-pro').textContent = Math.round(todayTotals.protein||0) + 'g';
+  document.getElementById('bd-carb').textContent = Math.round(todayTotals.carbs||0) + 'g';
+  document.getElementById('bd-fat').textContent = Math.round(todayTotals.fat||0) + 'g';
+}
+
+let searchTimeout;
+async function searchFood() {
+  const q = document.getElementById('food-search').value;
+  if(q.length < 2) { document.getElementById('food-search-results').innerHTML=''; return; }
+  clearTimeout(searchTimeout);
+  searchTimeout = setTimeout(async () => {
+    try {
+      const r = await fetch(`${API}/food/search?q=${encodeURIComponent(q)}`);
+      const foods = await r.json();
+      if(foods.length===0) { document.getElementById('food-search-results').innerHTML=`<div style="padding:12px;font-size:13px;color:var(--muted)">No results found</div>`; return; }
+      document.getElementById('food-search-results').innerHTML = `<div class="search-results">${foods.slice(0,6).map(f =>
+        `<div class="search-result" onclick="addFood('${f.name}', ${f.calories}, ${f.protein}, ${f.carbs}, ${f.fat}, ${f.fiber})">
+          <div><div style="font-size:13px;font-weight:600">${f.name}</div>
+          <div style="font-size:11px;color:var(--muted)">${f.serving} · P:${f.protein}g C:${f.carbs}g F:${f.fat}g</div></div>
+          <div style="font-family:'JetBrains Mono';font-size:13px;color:var(--accent)">${f.calories} kcal</div></div>`
+      ).join('')}</div>`;
+    } catch(e) {}
+  }, 300);
+}
+
+async function addFood(name, cal, protein, carbs, fat, fiber) {
+  const mealType = document.getElementById('meal-type').value;
+  try {
+    await fetch(`${API}/food/log`, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({user_id:currentUser.id, food_name:name, calories:cal, protein, carbs, fat, fiber, meal_type:mealType})
+    });
+    document.getElementById('food-search').value='';
+    document.getElementById('food-search-results').innerHTML='';
+    showToast(`✅ ${name} added to ${mealType}!`);
+    loadFoodLogs();
+    loadDashboard();
+  } catch(e) { showToast('❌ Error logging food'); }
+}
+
+// ── WORKOUTS ──
+async function logWorkout() {
+  const name = document.getElementById('wk-name').value;
+  const cat = document.getElementById('wk-cat').value;
+  const dur = parseInt(document.getElementById('wk-dur').value) || 30;
+  const notes = document.getElementById('wk-notes').value;
+  if(!name) { showToast('⚠️ Enter workout name'); return; }
+  try {
+    const r = await fetch(`${API}/workout/log`, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({user_id:currentUser.id, workout_name:name, category:cat, duration_mins:dur, notes})
+    });
+    const d = await r.json();
+    showToast(`💪 ${d.message}`);
+    document.getElementById('wk-name').value='';
+    loadWorkouts();
+    loadDashboard();
+  } catch(e) { showToast('❌ Error logging workout'); }
+}
+
+async function loadWorkouts() {
+  try {
+    const r = await fetch(`${API}/workout/logs/${currentUser.id}`);
+    const logs = await r.json();
+    const icons = {running:'🏃', cycling:'🚴', swimming:'🏊', 'weight training':'🏋️', hiit:'⚡', yoga:'🧘', walking:'🚶', boxing:'🥊'};
+    document.getElementById('workout-history').innerHTML = logs.length===0
+      ? `<div style="text-align:center;color:var(--muted);padding:30px;font-size:13px">No workouts logged yet</div>`
+      : logs.map(w => `<div class="workout-card">
+          <div class="workout-icon">${icons[w.category]||'💪'}</div>
+          <div class="workout-info">
+            <div class="workout-name">${w.workout_name}</div>
+            <div class="workout-meta">${w.category} · ${w.duration_mins} mins · ${new Date(w.logged_at).toLocaleDateString()}</div>
+          </div>
+          <div class="workout-cal">${Math.round(w.calories_burned||0)} kcal</div></div>`
+        ).join('');
+  } catch(e) {}
+}
+
+async function loadSuggestions() {
+  try {
+    const r = await fetch(`${API}/workout/suggestions?goal=${currentUser.goal||'maintain'}`);
+    const sugg = await r.json();
+    document.getElementById('workout-suggestions').innerHTML = sugg.map(s =>
+      `<div class="workout-card" style="cursor:pointer" onclick="fillWorkout('${s.name}','${s.category}',${s.duration})">
+        <div class="workout-icon" style="font-size:18px">${{running:'🏃',cycling:'🚴',swimming:'🏊','weight training':'🏋️',hiit:'⚡',yoga:'🧘',walking:'🚶'}[s.category]||'💪'}</div>
+        <div class="workout-info"><div class="workout-name">${s.name}</div>
+        <div class="workout-meta">${s.exercises.slice(0,3).join(' · ')}</div></div>
+        <div style="font-size:11px;color:var(--blue)">${s.duration} min</div></div>`
+    ).join('');
+  } catch(e) {}
+}
+
+function fillWorkout(name, cat, dur) {
+  document.getElementById('wk-name').value = name;
+  document.getElementById('wk-cat').value = cat;
+  document.getElementById('wk-dur').value = dur;
+}
+
+// ── STEPS ──
+async function logSteps() {
+  const steps = parseInt(document.getElementById('step-input').value) || 0;
+  try {
+    const r = await fetch(`${API}/steps/log`, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({user_id:currentUser.id, step_count:steps})
+    });
+    const d = await r.json();
+    updateStepUI(d.steps, d.distance_km, d.calories_burned, d.goal_percent);
+    showToast(`👟 Steps updated! ${d.goal_percent}% of daily goal`);
+    loadSteps();
+    loadDashboard();
+  } catch(e) { showToast('❌ Error updating steps'); }
+}
+
+function updateStepUI(steps, dist, cal, pct) {
+  document.getElementById('step-display').textContent = steps.toLocaleString();
+  document.getElementById('step-dist').textContent = dist + ' km';
+  document.getElementById('step-cal').textContent = Math.round(cal);
+  document.getElementById('step-progress').style.width = pct + '%';
+  document.getElementById('step-goal-text').textContent = `${pct}% of daily goal (10,000 steps)`;
+  const ring = document.getElementById('step-ring');
+  ring.style.background = `conic-gradient(var(--accent) ${pct*3.6}deg, var(--surface2) ${pct*3.6}deg)`;
+}
+
+async function loadSteps() {
+  try {
+    const r = await fetch(`${API}/steps/${currentUser.id}`);
+    const logs = await r.json();
+    if(logs.length>0) {
+      const today = logs[0];
+      updateStepUI(today.step_count||0, today.distance_km||0, today.calories_burned||0, Math.min(100,Math.round((today.step_count||0)/10000*100)));
+    }
+    document.getElementById('step-history').innerHTML = logs.length===0
+      ? `<div style="text-align:center;color:var(--muted);padding:30px;font-size:13px">No step data yet</div>`
+      : logs.map(s => {
+          const pct = Math.min(100, Math.round((s.step_count||0)/10000*100));
+          return `<div style="margin-bottom:12px">
+            <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+              <span style="font-size:12px">${new Date(s.logged_date).toLocaleDateString('en',{weekday:'short',month:'short',day:'numeric'})}</span>
+              <span style="font-family:'JetBrains Mono';font-size:12px;color:var(--accent)">${(s.step_count||0).toLocaleString()} steps</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div></div>`;
+        }).join('');
+  } catch(e) {}
+}
+
+// ── NEARBY ──
+let nearbyData = [];
+async function loadNearby() {
+  try {
+    const r = await fetch(`${API}/nearby`);
+    nearbyData = await r.json();
+    renderNearby(nearbyData);
+  } catch(e) {}
+}
+
+function renderNearby(places) {
+  const typeIcon = {gym:'🏋️', healthy_food:'🥗', supplement:'💊'};
+  const typeClass = {gym:'gym', healthy_food:'food', supplement:'supp'};
+  document.getElementById('nearby-list').innerHTML = places.map(p => `
+    <div class="place-card">
+      <div class="place-icon ${typeClass[p.type]||'gym'}">${typeIcon[p.type]||'📍'}</div>
+      <div style="flex:1">
+        <div class="place-name">${p.name}</div>
+        <div class="stars">${'★'.repeat(Math.round(p.rating))}${'☆'.repeat(5-Math.round(p.rating))} <span style="color:var(--muted)">${p.rating}</span></div>
+        <div class="place-meta">📍 ${p.address}</div>
+        <div class="place-meta">🕐 ${p.open} · 📞 ${p.phone}</div>
+      </div>
+      <div class="place-distance">${p.distance}</div>
+    </div>`
+  ).join('') || `<div style="text-align:center;color:var(--muted);padding:30px">No places found</div>`;
+}
+
+function filterNearby(type, btn) {
+  document.querySelectorAll('#page-nearby .filter-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderNearby(type==='all' ? nearbyData : nearbyData.filter(p=>p.type===type));
+}
+
+// ── COMMUNITY ──
+async function loadPosts() {
+  try {
+    const r = await fetch(`${API}/community/posts`);
+    const posts = await r.json();
+    const badges = {achievement:'badge-achievement', nutrition:'badge-nutrition', connect:'badge-connect', general:'badge-general'};
+    document.getElementById('posts-list').innerHTML = posts.map(p => `
+      <div class="post-card">
+        <div class="post-header">
+          <div class="avatar" style="width:32px;height:32px;font-size:13px">${(p.author||'?')[0]}</div>
+          <div>
+            <div class="post-author">${p.author||'User'}</div>
+            <div style="font-size:11px;color:var(--muted)">${p.location||''}</div>
+          </div>
+          <span class="post-type-badge ${badges[p.post_type]||'badge-general'}">${p.post_type}</span>
+          <span class="post-time">${new Date(p.created_at).toLocaleDateString()}</span>
+        </div>
+        ${p.title?`<div class="post-title">${p.title}</div>`:''}
+        <div class="post-content">${p.content}</div>
+        <div class="post-actions">
+          <button class="post-action" onclick="likePost(${p.id},this)">❤️ <span>${p.likes||0}</span></button>
+          <button class="post-action">💬 Comment</button>
+          <button class="post-action">📤 Share</button>
+        </div>
+      </div>`
+    ).join('');
+  } catch(e) {}
+}
+
+async function likePost(id, btn) {
+  try {
+    await fetch(`${API}/community/like/${id}`, {method:'POST'});
+    const span = btn.querySelector('span');
+    span.textContent = parseInt(span.textContent) + 1;
+    btn.style.color = 'var(--accent2)';
+  } catch(e) {}
+}
+
+async function createPost() {
+  const title = document.getElementById('post-title').value;
+  const content = document.getElementById('post-content').value;
+  const post_type = document.getElementById('post-type').value;
+  if(!content) { showToast('⚠️ Write something first'); return; }
+  try {
+    await fetch(`${API}/community/post`, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({user_id:currentUser.id, title, content, post_type})
+    });
+    document.getElementById('post-title').value='';
+    document.getElementById('post-content').value='';
+    showToast('🚀 Post shared!');
+    loadPosts();
+  } catch(e) {}
+}
+
+async function loadPeople() {
+  try {
+    const r = await fetch(`${API}/community/people`);
+    const people = await r.json();
+    const goalLabels = {lose_weight:'Losing Weight', muscle:'Building Muscle', maintain:'Maintaining', endurance:'Endurance'};
+    document.getElementById('people-list').innerHTML = people.map(p => `
+      <div class="person-card">
+        <div class="person-avatar">${(p.name||'?')[0]}</div>
+        <div class="person-name">${p.name}</div>
+        <div class="person-goal">🎯 ${goalLabels[p.goal]||p.goal}</div>
+        <div class="person-loc">📍 ${p.location||'Salem'}</div>
+        <button class="connect-btn">Connect</button>
+      </div>`
+    ).join('');
+  } catch(e) {}
+}
+
+function switchCommTab(tab, btn) {
+  document.querySelectorAll('#page-community .filter-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('comm-posts').style.display = tab==='posts'?'block':'none';
+  document.getElementById('comm-people').style.display = tab==='people'?'block':'none';
+  if(tab==='people') loadPeople();
+}
+
+// ── PRODUCTS ──
+async function loadProducts(cat='all') {
+  try {
+    const r = await fetch(`${API}/products?category=${cat}`);
+    const prods = await r.json();
+    const catEmojis = {weights:'🏋️', cardio:'🏃', yoga:'🧘', bands:'🔗', accessories:'🎒', other:'📦'};
+    document.getElementById('product-list').innerHTML = prods.map(p => `
+      <div class="product-card">
+        <div class="product-img">${catEmojis[p.category]||'📦'}</div>
+        <div class="product-body">
+          <div class="product-name">${p.name}</div>
+          <div class="product-desc">${p.description||''}</div>
+          <div class="product-footer">
+            <div class="product-price">₹${(p.price||0).toLocaleString()}</div>
+            <span class="product-badge badge-${p.condition}">${p.condition}</span>
+          </div>
+          <div style="font-size:11px;color:var(--muted);margin-top:8px">📍 ${p.location||''} · By ${p.seller_name||'Seller'}</div>
+        </div>
+      </div>`
+    ).join('') || `<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:40px">No products listed</div>`;
+  } catch(e) {}
+}
+
+function filterProducts(cat, btn) {
+  document.querySelectorAll('#page-products .filter-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  loadProducts(cat);
+}
+
+async function addProduct() {
+  const data = {
+    seller_id: currentUser.id,
+    name: document.getElementById('prod-name').value,
+    price: parseFloat(document.getElementById('prod-price').value),
+    category: document.getElementById('prod-cat').value,
+    condition: document.getElementById('prod-cond').value,
+    description: document.getElementById('prod-desc').value,
+    location: currentUser.location || 'Salem, TN'
+  };
+  if(!data.name || !data.price) { showToast('⚠️ Fill in name and price'); return; }
+  try {
+    await fetch(`${API}/products/add`, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)});
+    showToast('🛒 Item listed!');
+    document.getElementById('add-product-form').style.display = 'none';
+    loadProducts();
+  } catch(e) {}
+}
+
+// ── GOALS ──
+async function loadGoals() {
+  try {
+    const r = await fetch(`${API}/goals/${currentUser.id}`);
+    const goals = await r.json();
+    document.getElementById('goals-list').innerHTML = goals.length===0
+      ? `<div style="text-align:center;color:var(--muted);padding:30px;font-size:13px">No goals set yet. Set your first goal!</div>`
+      : goals.map(g => {
+          const pct = g.target_value > 0 ? Math.min(100, Math.round((g.current_value/g.target_value)*100)) : 0;
+          return `<div class="goal-card">
+            <div class="goal-top"><span class="goal-type">🎯 ${g.goal_type}</span><span class="goal-pct">${pct}%</span></div>
+            <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+            <div style="font-size:11px;color:var(--muted);margin-top:8px">${g.current_value||0} / ${g.target_value} ${g.unit||''} ${g.deadline?'· Due: '+g.deadline:''}</div></div>`;
+        }).join('');
+  } catch(e) {}
+}
+
+async function addGoal() {
+  const data = {
+    user_id: currentUser.id,
+    goal_type: document.getElementById('goal-type').value,
+    target_value: parseFloat(document.getElementById('goal-target').value),
+    deadline: document.getElementById('goal-deadline').value,
+    unit: {
+      'Weight Loss':'kg','Daily Steps':'steps','Calorie Deficit':'kcal',
+      'Workout Sessions':'sessions','Protein Intake':'g'
+    }[document.getElementById('goal-type').value] || ''
+  };
+  if(!data.target_value) { showToast('⚠️ Enter target value'); return; }
+  try {
+    await fetch(`${API}/goals/add`, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)});
+    showToast('🎯 Goal set!');
+    loadGoals();
+  } catch(e) {}
+}
+
+// ── FOOD SCAN ──
+function openScanModal() { document.getElementById('scan-modal').classList.add('open'); }
+function closeScanModal() { document.getElementById('scan-modal').classList.remove('open'); }
+
+function handleScan(input) {
+  if(!input.files[0]) return;
+  simulateScan();
+}
+
+async function simulateScan() {
+  const resultDiv = document.getElementById('scan-result');
+  resultDiv.style.display='block';
+  resultDiv.innerHTML='<div style="text-align:center;padding:10px"><div class="scanner-pulse" style="margin:0 auto">🔍</div><div style="font-size:13px;margin-top:10px;color:var(--muted)">Analyzing image...</div></div>';
+  await new Promise(r=>setTimeout(r,1500));
+  try {
+    const r = await fetch(`${API}/food/scan`, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({})});
+    const d = await r.json();
+    const food = d.detected[0];
+    resultDiv.innerHTML = `<div style="font-size:13px;font-weight:700;color:var(--accent);margin-bottom:10px">✅ Detected: ${food.name}</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:12px">Confidence: ${food.confidence}%</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">
+        <div style="background:var(--surface);border-radius:8px;padding:10px;text-align:center">
+          <div style="font-family:'Bebas Neue';font-size:24px;color:var(--accent)">${food.calories}</div>
+          <div style="font-size:11px;color:var(--muted)">Calories</div>
+        </div>
+        <div style="background:var(--surface);border-radius:8px;padding:10px;text-align:center">
+          <div style="font-family:'Bebas Neue';font-size:24px;color:var(--accent2)">${food.protein}g</div>
+          <div style="font-size:11px;color:var(--muted)">Protein</div>
+        </div>
+      </div>
+      <button class="btn-primary" onclick="addFood('${food.name}',${food.calories},${food.protein},${food.carbs},${food.fat},${food.fiber});closeScanModal()">Add to Food Log ✅</button>`;
+  } catch(e) { resultDiv.innerHTML='<div style="color:var(--accent2)">❌ Scan failed. Server not running.</div>'; }
+}
+
+// ── TOAST ──
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+</script>
+</body>
+</html>
